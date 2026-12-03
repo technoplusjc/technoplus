@@ -218,7 +218,13 @@ Remove-Item Env:SUPABASE_SECRET_KEY
 
 ## 7. Regenerar el catálogo demo desde el PDF
 
-Requiere Python 3, `pymupdf` (o `fitz`) y `Pillow`.
+Requiere Python 3. Instala dependencias con:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+El archivo `.env` local debe contener `SUPABASE_URL` y `SUPABASE_SECRET_KEY` para importar a Supabase. Nunca se versiona.
 
 ```powershell
 python scripts/import_pdf.py --demo
@@ -260,3 +266,4 @@ El reporte actual: 192 productos, 0 sin precio, 0 sin imagen y 12 en “Sin clas
 - El bucket Supabase se configura privado y el catálogo crea enlaces de imagen firmados por una hora solo para productos visibles y categorías visibles. [Storage documenta que las descargas desde buckets públicos omiten el control RLS, mientras que los buckets privados aplican las políticas de acceso](https://supabase.com/docs/guides/storage/security/access-control).
 - Pendiente para producción: configurar Supabase, ejecutar y verificar las pruebas SQL, crear el admin real, confirmar TOTP, migrar productos e imágenes, conectar un remote GitHub y revisar la CSP final.
 - Pendiente de contenido: revisar los 12 productos “Sin clasificar”, completar descripciones si se desea y confirmar el número de WhatsApp (`573108219618`).
+
