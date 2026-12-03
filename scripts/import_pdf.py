@@ -477,8 +477,12 @@ def build_supabase(pdf_path: Path, max_products=None):
         sys.exit(f"Faltan categorías en la base ({', '.join(missing)}). Corre schema.sql primero.")
 
     created, failed = 0, []
+    seen_slugs = {}
     for idx, row in enumerate(rows):
-        slug = f"{slugify(row['title'])}-{idx + 1}"
+        slug = slugify(row["title"])
+        seen_slugs[slug] = seen_slugs.get(slug, 0) + 1
+        if seen_slugs[slug] > 1:
+            slug = f"{slug}-{seen_slugs[slug]}"
         thumb, large = save_images(doc, row, ROOT / "public" / "assets" / "products", slug)
         wholesale = row["price_wholesale"] or 0
         payload = {
@@ -500,10 +504,16 @@ def build_supabase(pdf_path: Path, max_products=None):
             continue
         product_id = pr.json()[0]["id"]
 
-        for order, (path, kind) in enumerate([(thumb, "thumb"), (large, "large")]):
+        uploaded_paths = []
+        image_error = None
+        for path, kind in [(thumb, "thumb"), (large, "large")]:
             if not path:
-                continue
-            local = ROOT / path
+                image_error = "no se generó una de las imágenes"
+                break
+            local = ROOT / "public" / path.lstrip("/\\")
+            if not local.is_file():
+                image_error = f"no existe el archivo local {local.name}"
+                break
             storage_path = f"products/{product_id}/{kind}.webp"
             with open(local, "rb") as fh:
                 up = requests.post(
@@ -512,13 +522,33 @@ def build_supabase(pdf_path: Path, max_products=None):
                              "Content-Type": "image/webp", "x-upsert": "true"},
                     data=fh.read(), timeout=60)
             if up.status_code >= 300:
-                failed.append((row["title"], "storage: " + up.text[:120]))
-        requests.post(f"{url}/rest/v1/product_images", headers=h, json={
+                image_error = "storage: " + up.text[:120]
+                break
+            uploaded_paths.append(storage_path)
+
+        if image_error:
+            for storage_path in uploaded_paths:
+                requests.delete(f"{url}/storage/v1/object/product-images/{storage_path}",
+                                headers=h, timeout=30)
+            requests.delete(f"{url}/rest/v1/products?id=eq.{product_id}",
+                            headers=h, timeout=30)
+            failed.append((row["title"], image_error))
+            continue
+
+        image_response = requests.post(f"{url}/rest/v1/product_images", headers=h, json={
             "product_id": product_id,
             "path_thumb": f"products/{product_id}/thumb.webp",
             "path_large": f"products/{product_id}/large.webp",
             "alt": row["title"], "sort_order": 0,
         }, timeout=30)
+        if image_response.status_code >= 300:
+            for storage_path in uploaded_paths:
+                requests.delete(f"{url}/storage/v1/object/product-images/{storage_path}",
+                                headers=h, timeout=30)
+            requests.delete(f"{url}/rest/v1/products?id=eq.{product_id}",
+                            headers=h, timeout=30)
+            failed.append((row["title"], "product_images: " + image_response.text[:120]))
+            continue
         created += 1
         if created % 20 == 0:
             print(f"  ... {created}/{len(rows)}")
