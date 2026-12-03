@@ -11,8 +11,8 @@ Dos modos:
 
   python scripts/import_pdf.py --supabase
       Sube imágenes a Supabase Storage y crea los productos con la
-      service_role key. Requiere SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY
-      en el entorno (ver .env.example). NUNCA en el repositorio.
+      clave secreta. Requiere SUPABASE_URL y SUPABASE_SECRET_KEY
+      (o SUPABASE_SERVICE_ROLE_KEY legacy) en .env. NUNCA en Git.
 
 Opciones útiles:
   --pdf RUTA            PDF de entrada (por defecto el del escritorio)
@@ -449,6 +449,10 @@ def build_demo(pdf_path: Path, out_json: Path, max_products=None):
 # Modo Supabase (requiere service_role SOLO en la máquina local)
 # ---------------------------------------------------------------------------
 def build_supabase(pdf_path: Path, max_products=None):
+    # Confía en el almacén de certificados del sistema (incluye certificados
+    # corporativos instalados en Windows); nunca desactiva la validación TLS.
+    import truststore
+    truststore.inject_into_ssl()
     import requests
     from collections import Counter
 
@@ -457,7 +461,7 @@ def build_supabase(pdf_path: Path, max_products=None):
            or os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
            or os.environ.get("SUPABASE_SERVICE_KEY", ""))
     if not url or not key:
-        sys.exit("Faltan SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY en el entorno.")
+        sys.exit("Faltan SUPABASE_URL y SUPABASE_SECRET_KEY (o la clave service_role legacy) en .env.")
 
     doc = pymupdf.open(pdf_path)
     rows, _ = extract_products(pdf_path, max_products)
@@ -572,3 +576,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
