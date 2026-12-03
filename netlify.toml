@@ -1,0 +1,117 @@
+# ==========================================================================
+#  TECHNO PLUS · configuración de Netlify
+#  Sitio 100 % estático: el comando solo impide publicar el modo demo.
+#  Carpeta publicada: /public
+# ==========================================================================
+
+[build]
+  command = "node scripts/predeploy-check.mjs"
+  publish = "public"
+
+# --------------------------------------------------------------------------
+#  Encabezados de seguridad
+# --------------------------------------------------------------------------
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; upgrade-insecure-requests"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains; preload"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+
+# El panel vive en una ruta secreta: nada de indexarlo.
+[[headers]]
+  for = "/gestion-tp-4f7c/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive, nosnippet"
+    Cache-Control = "no-store"
+
+# El catálogo de demostración cambia con el admin; no lo cachees.
+[[headers]]
+  for = "/data/*"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"
+
+# Imágenes y fuentes: caché de una semana.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+# --------------------------------------------------------------------------
+#  Rutas que deben devolver 404 (no revelan ni redirigen al panel)
+# --------------------------------------------------------------------------
+[[redirects]]
+  from = "/admin"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/admin/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/login"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/login/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/panel"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/panel/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/administracion"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/administracion/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/wp-admin"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/wp-admin/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/wp-login.php"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# Barra final en la carpeta secreta (el resto de rutas ya es estático).
+[[redirects]]
+  from = "/gestion-tp-4f7c"
+  to = "/gestion-tp-4f7c/"
+  status = 301
+  force = true

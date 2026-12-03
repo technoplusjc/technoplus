@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Techno Plus · Importadores directos</title>
+  <meta name="description" content="Catálogo Techno Plus: productos importados para tu negocio o tienda. Precios por unidad y por mayor.">
+  <meta name="theme-color" content="#0A0A0A">
+  <meta name="robots" content="index,follow">
+
+  <link rel="icon" href="assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="canonical" href="https://technoplus.netlify.app/">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/store.css">
+</head>
+<body>
+
+<div class="bg-fx" aria-hidden="true">
+  <span class="glow g1"></span>
+  <span class="glow g2"></span>
+  <span class="glow g3"></span>
+  <span class="beam b1"></span>
+  <span class="beam b2"></span>
+</div>
+
+<header class="site-header" id="siteHeader">
+  <div class="container header-inner">
+    <a class="header-brand" href="./" aria-label="Techno Plus · inicio">
+      <span class="logo-pill">
+        <img src="assets/logo.png" alt="Techno Plus" width="300" height="174">
+      </span>
+    </a>
+    <span class="header-tag">Importadores <b>directos</b></span>
+    <div class="header-actions">
+      <button class="cart-btn" id="cartBtn" type="button" aria-label="Abrir carrito">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L21 8H6"/>
+          <circle cx="10" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/>
+        </svg>
+        <span class="cart-count hidden" id="cartCount">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="search-band container">
+  <form class="search-box" id="searchForm" role="search" autocomplete="off">
+    <div class="search-field">
+      <svg class="lupa" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/>
+      </svg>
+      <input id="searchInput" type="text" name="q" placeholder="Buscar producto o referencia…"
+             aria-label="Buscar producto o referencia" inputmode="search" enterkeyhint="search">
+      <button class="search-clear" id="searchClear" type="button" aria-label="Borrar búsqueda">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <button class="search-submit" type="submit">Buscar</button>
+    </div>
+    <div class="suggest" id="suggest" role="listbox" aria-label="Sugerencias"></div>
+  </form>
+</div>
+
+<div class="banner" id="banner">
+  <div class="container banner-inner">
+    <p class="banner-msg display shine-text shine-red" id="bannerMsg" data-text="IMPORTADORES DIRECTOS">IMPORTADORES DIRECTOS</p>
+  </div>
+  <div class="banner-dots" id="bannerDots" aria-hidden="true"></div>
+</div>
+
+<main>
+  <section class="section cats-wrap container" aria-label="Categorías">
+    <div class="cats-fade left"></div>
+    <div class="cats-fade right"></div>
+    <button class="cats-arrow left" id="catsPrev" type="button" aria-label="Categorías anteriores">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="cats-bar" id="catsBar"></div>
+    <button class="cats-arrow right" id="catsNext" type="button" aria-label="Más categorías">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </section>
+
+  <section class="section container" id="newSection">
+    <div class="section-head">
+      <div>
+        <span class="section-kicker">Recién llegados</span>
+        <h2 class="section-title display shine-text" data-text="Novedades" id="newTitle">Novedades</h2>
+      </div>
+    </div>
+    <div class="grid" id="newGrid"></div>
+  </section>
+
+  <section class="section container" id="catalogSection">
+    <div class="section-head">
+      <div>
+        <span class="section-kicker">Catálogo</span>
+        <h2 class="section-title display shine-text" data-text="Todos los productos" id="catalogTitle">Todos los productos</h2>
+      </div>
+      <span class="results-info" id="resultsInfo"></span>
+    </div>
+    <div class="active-filter" id="resultsFilter"></div>
+    <div class="grid" id="catalogGrid"></div>
+    <div class="load-more-wrap" id="loadMoreWrap">
+      <button class="btn btn-ghost load-more" id="loadMore" type="button">Ver más</button>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img class="footer-logo" src="assets/logo.png" alt="Techno Plus" width="240" height="139">
+        <p><b>Techno Plus</b> – Importadores directos</p>
+      </div>
+      <div class="footer-actions">
+        <a class="btn btn-wa" id="footerWa" href="https://wa.me/573108219618" rel="noopener" target="_blank">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.5A9.9 9.9 0 1 0 12.04 2Zm0 18.1a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.1.9.9-3-.2-.3a8.2 8.2 0 1 1 6.9 3.73Zm4.5-6.1c-.25-.13-1.46-.72-1.69-.8-.22-.09-.39-.13-.55.12-.16.25-.63.8-.78.96-.14.16-.28.18-.53.06a6.7 6.7 0 0 1-1.97-1.21 7.4 7.4 0 0 1-1.36-1.7c-.14-.25-.02-.38.11-.51.11-.11.25-.28.37-.42.12-.14.16-.25.25-.41.08-.16.04-.3-.02-.42-.07-.13-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.42.06-.64.3-.22.25-.84.83-.84 2.02 0 1.2.86 2.35.98 2.51.12.16 1.7 2.6 4.12 3.65.58.25 1.03.4 1.38.5.58.19 1.11.16 1.53.1.47-.07 1.46-.6 1.66-1.17.2-.58.2-1.07.15-1.17-.06-.1-.23-.17-.48-.3Z"/></svg>
+          Escríbenos por WhatsApp
+        </a>
+      </div>
+    </div>
+    <p class="footer-legal">
+      Precios en pesos colombianos (COP). Pedido sujeto a confirmación de disponibilidad y envío.
+      <br><span id="demoNote" class="hidden">Vista de demostración · los datos se guardan en este navegador.</span>
+    </p>
+  </div>
+</footer>
+
+<!-- Carrito -->
+<div class="overlay" id="overlay"></div>
+<aside class="cart-drawer" id="cartDrawer" aria-hidden="true" aria-label="Carrito de compras">
+  <div class="cart-head">
+    <h2>Tu carrito <span class="count" id="cartHeadCount"></span></h2>
+    <button class="icon-btn" id="cartClose" type="button" aria-label="Cerrar carrito">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="cart-scroll" id="cartScroll"></div>
+  <div class="cart-foot" id="cartFoot">
+    <div class="total-row">
+      <span class="lbl">Total</span>
+      <span class="val" id="cartTotal">$0</span>
+    </div>
+    <form class="cart-form" id="checkoutForm" novalidate>
+      <div class="field">
+        <label for="cName">Nombre completo</label>
+        <input class="input" id="cName" name="name" autocomplete="name" placeholder="Tu nombre">
+        <span class="error" id="err-name"></span>
+      </div>
+      <div class="two">
+        <div class="field">
+          <label for="cPhone">Celular</label>
+          <input class="input" id="cPhone" name="phone" inputmode="tel" autocomplete="tel" placeholder="310 821 9618">
+          <span class="error" id="err-phone"></span>
+        </div>
+        <div class="field">
+          <label for="cCity">Ciudad</label>
+          <input class="input" id="cCity" name="city" autocomplete="address-level2" placeholder="Ciudad">
+          <span class="error" id="err-city"></span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="cAddress">Dirección</label>
+        <input class="input" id="cAddress" name="address" autocomplete="street-address" placeholder="Calle, número, barrio">
+        <span class="error" id="err-address"></span>
+      </div>
+      <div class="field">
+        <label for="cNotes">Notas (opcional)</label>
+        <textarea class="input" id="cNotes" name="notes" placeholder="Referencias de entrega, color, etc."></textarea>
+        <span class="error" id="err-notes"></span>
+      </div>
+      <div class="hp" aria-hidden="true">
+        <label for="hpWebsite">No llenar este campo</label>
+        <input id="hpWebsite" name="website" tabindex="-1" autocomplete="off">
+      </div>
+      <button class="btn btn-wa btn-block" id="checkoutBtn" type="submit">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.5A9.9 9.9 0 1 0 12.04 2Zm0 18.1a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.1.9.9-3-.2-.3a8.2 8.2 0 1 1 6.9 3.73Zm4.5-6.1c-.25-.13-1.46-.72-1.69-.8-.22-.09-.39-.13-.55.12-.16.25-.63.8-.78.96-.14.16-.28.18-.53.06a6.7 6.7 0 0 1-1.97-1.21 7.4 7.4 0 0 1-1.36-1.7c-.14-.25-.02-.38.11-.51.11-.11.25-.28.37-.42.12-.14.16-.25.25-.41.08-.16.04-.3-.02-.42-.07-.13-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.42.06-.64.3-.22.25-.84.83-.84 2.02 0 1.2.86 2.35.98 2.51.12.16 1.7 2.6 4.12 3.65.58.25 1.03.4 1.38.5.58.19 1.11.16 1.53.1.47-.07 1.46-.6 1.66-1.17.2-.58.2-1.07.15-1.17-.06-.1-.23-.17-.48-.3Z"/></svg>
+        Finalizar pedido por WhatsApp
+      </button>
+    </form>
+    <p class="cart-note">Pedido sujeto a confirmación de disponibilidad y envío.</p>
+  </div>
+</aside>
+
+<!-- Detalle de producto -->
+<div class="product-layer" id="productLayer" role="dialog" aria-modal="true" aria-label="Detalle del producto">
+  <div class="product-backdrop" data-close></div>
+  <div class="product-sheet">
+    <button class="product-close" id="productClose" type="button" aria-label="Cerrar detalle">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="product-scroll">
+      <div class="product-body" id="productBody"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/store.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Dependencias del importador del catálogo (scripts/import_pdf.py)
+# Instala con:  pip install -r scripts/requirements.txt
+
+PyMuPDF>=1.24
+Pillow>=10.0
+requests>=2.31

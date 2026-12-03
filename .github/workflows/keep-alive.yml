@@ -1,0 +1,44 @@
+name: Supabase keep-alive
+
+# Supabase pausa los proyectos gratuitos tras ~7 días sin actividad.
+# Este ping semanal mantiene el proyecto despierto sin gastar nada.
+#
+# Configuración (una sola vez):
+#   GitHub -> tu repositorio -> Settings -> Secrets and variables -> Actions
+#   - SUPABASE_URL       = https://tu-proyecto.supabase.co
+#   - SUPABASE_ANON_KEY  = la clave anon pública
+# Son los mismos valores públicos de js/config.js: no hay riesgo en usarlos aquí.
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'   # todos los lunes, 06:17 UTC (01:17 en Colombia)
+  workflow_dispatch: {}    # permite ejecutarlo a mano desde la pestaña Actions
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    name: Consultar Supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping a la API REST
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_URL:-}" ] || [ -z "${SUPABASE_ANON_KEY:-}" ]; then
+            echo "Faltan los secretos SUPABASE_URL o SUPABASE_ANON_KEY."
+            exit 1
+          fi
+
+          code=$(curl -sS -o /tmp/resp.json -w "%{http_code}" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
+            "${SUPABASE_URL%/}/rest/v1/settings?select=key&limit=1")
+
+          echo "HTTP ${code}"
+          cat /tmp/resp.json
+          test "${code}" = "200"
