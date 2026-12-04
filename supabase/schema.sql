@@ -691,7 +691,7 @@ on conflict (slug) do nothing;
 -- 6.2 Ajustes públicos mínimos.
 insert into public.settings (key, value, is_public) values
   ('site_name',        to_jsonb('Techno Plus'::text),  true),
-  ('whatsapp_number',  to_jsonb('573108219618'::text), true),
+  ('whatsapp_number',  to_jsonb('573002540306'::text), true),
   ('banner_messages',  '["IMPORTADORES DIRECTOS",
                          "LOS MEJORES PRECIOS PARA TU NEGOCIO O TIENDA"]'::jsonb, true),
   ('banner_seconds',   to_jsonb(6),                    true)
@@ -718,3 +718,4 @@ order by tabla;
 select name, slug, sort_order, visible
   from public.categories
  order by sort_order;
+
