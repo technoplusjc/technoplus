@@ -137,6 +137,7 @@ $fn$;
 revoke all on schema sec_test_run_a8f1c2 from public;
 revoke all on all tables in schema sec_test_run_a8f1c2 from public;
 revoke all on all functions in schema sec_test_run_a8f1c2 from public;
+alter table sec_test_run_a8f1c2.results enable row level security;
 
 -- ---------------------------------------------------------------------------
 -- Preparación: un producto visible y otro oculto
@@ -324,8 +325,6 @@ $do$;
 delete from public.orders where customer_phone = '3009876543';
 delete from public.products where reference in ('TPSEC-A8F1-VIS', 'TPSEC-A8F1-OCU');
 delete from public.order_rate_limit where client_key = 'tp-sec-test-a8f1c2';
-delete from storage.objects
- where bucket_id = 'product-images' and name = 'sec-test-a8f1c2/hack.webp';
 
 -- ---------------------------------------------------------------------------
 -- 6. Resultado
