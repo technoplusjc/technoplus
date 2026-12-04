@@ -54,6 +54,47 @@ export const auth = {
     return { factorId: data.id, qrCode: data.totp.qr_code, secret: data.totp.secret };
   },
 
+  async beginMfaReplacement() {
+    const { getClient } = await import('./supabase.js');
+    const sb = await getClient();
+    const { data: aal, error: aalError } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aalError) throw aalError;
+    const { data: factors, error } = await sb.auth.mfa.listFactors();
+    if (error) throw error;
+    const verified = (factors?.totp || []).filter((factor) => factor.status === 'verified');
+    if (verified.length && aal?.currentLevel !== 'aal2') {
+      throw new Error('Esta sesión debe confirmar primero su autenticador actual. Si ya no tienes ese código, el propietario del proyecto debe restablecer el factor en Supabase.');
+    }
+    const setup = await this.beginMfaEnrollment();
+    return { ...setup, previousFactorIds: verified.map((factor) => factor.id) };
+  },
+
+  async verifyMfaReplacement(factorId, previousFactorIds, code) {
+    const { getClient } = await import('./supabase.js');
+    const sb = await getClient();
+    const { data: challenge, error: challengeError } = await sb.auth.mfa.challenge({ factorId });
+    if (challengeError) throw challengeError;
+    const { error: verifyError } = await sb.auth.mfa.verify({
+      factorId, challengeId: challenge.id, code,
+    });
+    if (verifyError) throw verifyError;
+
+    const cleanupErrors = [];
+    for (const oldFactorId of previousFactorIds) {
+      const { error } = await sb.auth.mfa.unenroll({ factorId: oldFactorId });
+      if (error) cleanupErrors.push(error.message);
+    }
+    const { data, error } = await sb.auth.getUser();
+    if (error) throw error;
+    return {
+      email: data.user?.email,
+      user: data.user,
+      warning: cleanupErrors.length
+        ? `El nuevo autenticador quedó activo, pero no se pudo retirar el anterior: ${cleanupErrors.join('; ')}`
+        : '',
+    };
+  },
+
   async verifyMfaEnrollment(factorId, code) {
     const { getClient } = await import('./supabase.js');
     const sb = await getClient();

@@ -1123,6 +1123,24 @@ function renderSettings() {
           ${isDemoMode() ? '<br><br><b>Modo demo:</b> estos cambios quedan en este navegador. Al conectar Supabase se guardan en la nube.' : ''}
         </p>
       </div>
+
+      ${isDemoMode() ? '' : `
+        <div class="panel" style="grid-column:1/-1">
+          <div class="panel-head"><div><h2>Autenticador del administrador</h2><p>Reemplaza el código de la app autenticadora sin retirar el actual hasta verificar el nuevo.</p></div></div>
+          <p class="admin-note">Cuando confirmes el nuevo código, se retirará el autenticador anterior y se cerrarán las otras sesiones administrativas.</p>
+          <div style="display:flex;justify-content:flex-end;margin-top:14px">
+            <button class="btn btn-primary" id="replaceMfaStart" type="button">Configurar nuevo autenticador</button>
+          </div>
+          <div id="replaceMfaFlow" class="hidden" style="max-width:420px;margin:20px auto 0">
+            <img id="replaceMfaQr" class="mfa-qr" alt="Código QR para el nuevo autenticador">
+            <div class="field"><label>Clave manual (si no puedes escanear)</label><code id="replaceMfaSecret" class="mfa-secret"></code></div>
+            <form id="replaceMfaForm" novalidate>
+              <div class="field"><label for="replaceMfaCode">Código de 6 dígitos de la nueva app</label><input class="input" id="replaceMfaCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"></div>
+              <div class="login-error" id="replaceMfaError"></div>
+              <button class="btn btn-primary btn-block" type="submit">Verificar y reemplazar</button>
+            </form>
+          </div>
+        </div>`}
     </div>`;
 
   const updatePreview = () => {
@@ -1130,6 +1148,50 @@ function renderSettings() {
     $('#bannerPreview').textContent = lines[0] || 'IMPORTADORES DIRECTOS';
   };
   $('#setMessages').addEventListener('input', updatePreview);
+
+  if (!isDemoMode()) {
+    let newFactorId = '';
+    let previousFactorIds = [];
+    $('#replaceMfaStart').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      const errorBox = $('#replaceMfaError');
+      errorBox.textContent = '';
+      btn.disabled = true;
+      try {
+        const setup = await auth.beginMfaReplacement();
+        newFactorId = setup.factorId;
+        previousFactorIds = setup.previousFactorIds;
+        $('#replaceMfaQr').src = setup.qrCode;
+        $('#replaceMfaSecret').textContent = setup.secret;
+        $('#replaceMfaFlow').classList.remove('hidden');
+        $('#replaceMfaCode').focus();
+      } catch (err) {
+        errorBox.textContent = err.message || 'No se pudo preparar el nuevo autenticador.';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $('#replaceMfaForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = $('#replaceMfaCode').value.trim();
+      const errorBox = $('#replaceMfaError');
+      const btn = e.submitter || $('#replaceMfaForm button[type="submit"]');
+      errorBox.textContent = '';
+      if (!/^\d{6}$/.test(code)) { errorBox.textContent = 'El código debe tener 6 dígitos.'; return; }
+      btn.disabled = true;
+      try {
+        const res = await auth.verifyMfaReplacement(newFactorId, previousFactorIds, code);
+        $('#replaceMfaFlow').classList.add('hidden');
+        await enter(res);
+        toast(res.warning || 'Autenticador actualizado. Guarda el acceso en tu nueva app.', res.warning ? 'info' : 'ok', 7000);
+      } catch (err) {
+        errorBox.textContent = err.message || 'No se pudo verificar el nuevo autenticador.';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
 
   $('#saveSettings').addEventListener('click', async () => {
     const msgs = $('#setMessages').value.split('\n').map((s) => s.trim()).filter(Boolean);
