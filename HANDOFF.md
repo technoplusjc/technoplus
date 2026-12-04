@@ -13,6 +13,7 @@ Actualizado: 2026-12-03
 - El usuario `technoplusjc@gmail.com` aceptó la invitación, estableció contraseña y completó MFA; se verificó una sesión autenticada en el panel y acceso a pedidos/ajustes.
 - Se permitió temporalmente `http://localhost:5055/gestion-tp-4f7c/**` para Auth local. El Site URL general sigue en `http://localhost:3000`; cambiarlo al dominio real de hosting y permitir la ruta del panel antes de publicar.
 - No hay sesión/credencial ni sitio configurado en Netlify. El usuario rechazó el permiso de GitHub OAuth para compartir su correo con Netlify; el flujo se canceló. El repositorio sigue privado y sin publicación alternativa.
+- GitHub Pages para este repositorio privado está bloqueado por el plan actual: Settings → Pages muestra “Upgrade or make this repository public to enable Pages”. El repo contiene el correo del administrador en `HANDOFF.md` y `SPEC.md`; `.env` y claves secretas no están versionadas. No volver público el repo sin autorización explícita.
 - El sitio NO se ha publicado. La configuración de producción pasa la validación local, pero hace falta un proveedor de hosting autorizado y su dominio definitivo.
 
 ## Repositorio y secretos
