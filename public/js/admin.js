@@ -740,8 +740,8 @@ function openEditor(product) {
           <input class="input" id="fRef" maxlength="40" value="${esc(product?.reference || '')}">
         </div>
         <div class="field">
-          <label for="fCat">Categoría</label>
-          <select class="input" id="fCat">${catOpts}</select>
+          <label for="productCategory">Categoría</label>
+          <select class="input" id="productCategory">${catOpts}</select>
         </div>
       </div>
       <div class="form-grid two">
@@ -871,7 +871,7 @@ async function saveEditor() {
   const title = $('#fTitle').value.trim();
   const priceUnit = Number($('#fUnit').value);
   const priceMay = Number($('#fMay').value);
-  const cat = $('#fCat').value || null;
+  const cat = $('#productCategory').value || null;
 
   if (title.length < 3) { toast('El título es obligatorio', 'err'); $('#fTitle').focus(); return; }
   if (!isFinite(priceUnit) || priceUnit < 0 || !isFinite(priceMay) || priceMay < 0) {
