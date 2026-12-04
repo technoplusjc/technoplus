@@ -48,7 +48,7 @@ async function init() {
 
   try {
     const wantsRecovery = !isDemoMode()
-      && (new URLSearchParams(location.search).has('recuperar') || /type=recovery/.test(location.hash));
+      && (new URLSearchParams(location.search).has('recuperar') || /type=(?:recovery|invite)/.test(location.hash));
     const user = await auth.current();
     if (wantsRecovery) {
       openResetForm(user);
