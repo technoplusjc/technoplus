@@ -11,6 +11,7 @@ Actualizado: 2026-12-03
 - Verificación final de API: el público lee los productos/categorías/ajustes permitidos; la lectura de pedidos se bloquea; las imágenes privadas generan URL firmada y descargan HTTP 200.
 - La tienda carga en `http://localhost:5055/`; el panel carga en `http://localhost:5055/gestion-tp-4f7c/`. `/admin`, `/login` y `/wp-admin` devuelven 404.
 - La tabla `admins` y Supabase Auth están vacíos. Falta crear la cuenta principal, añadirla a `admins` y enrolar/verificar TOTP. Hasta entonces el panel no puede iniciar sesión.
+- URL Configuration de Auth aún tiene Site URL `http://localhost:3000` y ninguna redirección permitida. No enviar invitación hasta ajustar el destino (local `http://localhost:5055/gestion-tp-4f7c/` para pruebas o URL de producción después de publicar).
 - El sitio NO se ha publicado. Esperar la palabra exacta `publica` antes de desplegar.
 
 ## Repositorio y secretos
