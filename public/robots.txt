@@ -3,4 +3,5 @@
 User-agent: *
 Disallow: /gestion-tp-4f7c/
 
-Sitemap: https://technoplus.netlify.app/sitemap.xml
+# SITE_SITEMAP
+
