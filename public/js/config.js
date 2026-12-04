@@ -14,7 +14,7 @@ export const CONFIG = {
   demoEmail: 'demo@technoplus.co',
   demoPassword: 'TechnoPlus2026',
 
-  whatsapp: '573108219618',
+  whatsapp: '573002540306',
   pageSize: 24,
   idleMinutes: 30,
   brand: 'Techno Plus',
@@ -28,3 +28,4 @@ export function supabaseReady() {
 export function isDemo() {
   return CONFIG.demo || !supabaseReady();
 }
+
