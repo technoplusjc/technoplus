@@ -6,7 +6,7 @@ PROYECTO
 Catálogo web de la empresa "Techno Plus" (con h; logo "JC Techno Plus"), importadores directos, para venta por mayor y por unidad en Colombia. Los clientes ven los productos, los agregan a un carrito y cierran el pedido por WhatsApp con un mensaje bien especificado. Hay un panel de administrador seguro. Todo con servicios GRATUITOS: Supabase (base de datos, login, imágenes) + Netlify (hosting) + GitHub (código). Aún NO tengo cuentas en Supabase, GitHub ni Netlify: las abriré cuando me lo indiques y tú me guías paso a paso.
 
 DECISIONES DE NEGOCIO YA TOMADAS
-- WhatsApp de pedidos: 573108219618 (botón de pedido, buscador sin resultados y pie).
+- WhatsApp de pedidos: +57 300 254 0306 (botón de pedido, buscador sin resultados y pie).
 - Administrador principal: technoplusjc@gmail.com. MFA (TOTP) obligatorio. Registro público deshabilitado. Hasta 3 admins en total.
 - Ruta secreta del panel: usa la que ya esté en la variable ADMIN_BASE del proyecto; si no existe, usa /gestion-tp-4f7c/. NO usar /admin. Las rutas /admin, /login, /wp-admin devuelven 404.
 - Precios del PDF = PRECIOS POR MAYOR. Precio por unidad inicial = precio mayor + 10%, redondeado hacia arriba a la centena (ej. 14.000 queda 15.400). Ambos editables en el admin; ese 10% solo es el valor inicial.
@@ -50,7 +50,7 @@ REGLA DE PRECIOS (silenciosa)
 Por cada producto del carrito: cantidad = 1, se cobra precio_unidad; cantidad >= 2, se cobra precio_mayor para TODAS las unidades de ese producto. NO se explica el umbral de 2 unidades en ningún texto público. En el carrito, cada ítem solo muestra una etiqueta "Precio unidad" o "Precio mayor", el precio aplicado y el subtotal. El carrito se guarda en localStorage (con try/catch); los precios definitivos se recalculan en el servidor al registrar el pedido.
 
 PEDIDO POR WHATSAPP
-Panel de carrito editable (cantidad, quitar) y formulario: nombre, teléfono (validar formato colombiano), ciudad, dirección y notas. El botón "Finalizar pedido por WhatsApp": 1) llama a una función RPC de Postgres SECURITY DEFINER llamada create_order que recibe ítems (id y cantidad) y datos del cliente, valida que los productos existan y estén visibles, recalcula precios con la regla anterior desde la base de datos, guarda en orders y order_items y devuelve el resumen real; 2) abre https://wa.me/573108219618?text=... (texto codificado) con este formato ordenado: PEDIDO – TECHNO PLUS / fecha y hora / DATOS DEL CLIENTE / PRODUCTOS (lista numerada: nombre, referencia, cantidad, precio aplicado [unidad o mayor], subtotal) / TOTAL / "Pedido sujeto a confirmación de disponibilidad y envío."; 3) vacía el carrito y muestra confirmación. Protección contra spam: límite de pedidos por minuto y campo honeypot.
+Panel de carrito editable (cantidad, quitar) y formulario: nombre, teléfono (validar formato colombiano), ciudad, dirección y notas. El botón "Finalizar pedido por WhatsApp": 1) llama a una función RPC de Postgres SECURITY DEFINER llamada create_order que recibe ítems (id y cantidad) y datos del cliente, valida que los productos existan y estén visibles, recalcula precios con la regla anterior desde la base de datos, guarda en orders y order_items y devuelve el resumen real; 2) abre https://wa.me/573002540306?text=... (texto codificado) con este formato ordenado: PEDIDO – TECHNO PLUS / fecha y hora / DATOS DEL CLIENTE / PRODUCTOS (lista numerada: nombre, referencia, cantidad, precio aplicado [unidad o mayor], subtotal) / TOTAL / "Pedido sujeto a confirmación de disponibilidad y envío."; 3) vacía el carrito y muestra confirmación. Protección contra spam: límite de pedidos por minuto y campo honeypot.
 
 PANEL DE ADMINISTRADOR (ruta secreta)
 - Login con correo y contraseña (Supabase Auth), MFA TOTP, cierre de sesión por inactividad (30 min), límite de intentos fallidos y recuperación de contraseña por correo. Sin enlaces desde el sitio público, noindex y X-Robots-Tag.
@@ -85,3 +85,4 @@ Al terminar entrega README y una guía corta, en lenguaje simple, de cómo yo us
 
 AHORA
 Empieza ya con los primeros pasos obligatorios y la Fase 0, y sigue avanzando por las fases hasta el primer punto de control.
+
