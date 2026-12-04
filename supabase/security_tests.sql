@@ -1,4 +1,3 @@
- 1 file changed, 5 insertions(+), 5 deletions(-)
 -- ============================================================================
 --  TECHNO PLUS · Pruebas de seguridad (Fase 1)
 --
