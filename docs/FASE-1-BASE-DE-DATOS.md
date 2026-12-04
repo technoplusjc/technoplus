@@ -158,7 +158,7 @@ No respondiste las 8 preguntas, así que apliqué el valor más seguro y lo dej�
 | # | Tema | Valor aplicado ahora | Dónde se cambia |
 |---|---|---|---|
 | 1 | Ruta secreta del panel | `/gestion-tp-4f7c/` | una variable `ADMIN_BASE` en `js/config.js` (Fase 2) |
-| 2 | WhatsApp | `573108219618` (pedidos, "preguntar" y pie) | tabla `settings` o panel → Ajustes |
+| 2 | WhatsApp | `573002540306` (pedidos, "preguntar" y pie) | tabla `settings` o panel → Ajustes |
 | 3 | Referencia del producto | Se guarda, pero **el público no la ve** en tarjetas; sí en el detalle y en el mensaje de WhatsApp | Fase 3 (presentación) |
 | 4 | `CAJA X 100` del PDF | Se ignora (la regla prohíbe hablar de cantidades) | Fase 4 |
 | 5 | Duplicados del PDF | Se importan todos, se marcan 28 productos para revisión y se informa que son 12 grupos | Fase 2 |
@@ -183,3 +183,4 @@ Nada de esto impide avanzar: el esquema ya soporta todas las variantes.
 ## 6. Siguiente paso
 
 Próximo paso: conectar el proyecto Supabase existente, ejecutar y verificar `schema.sql` y las pruebas de seguridad, crear el usuario administrador con MFA TOTP y migrar los productos. No compartas la clave `service_role` en el chat; se usará únicamente en un `.env` local ignorado por Git.
+
