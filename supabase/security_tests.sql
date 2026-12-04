@@ -1,3 +1,4 @@
+ 1 file changed, 5 insertions(+), 5 deletions(-)
 -- ============================================================================
 --  TECHNO PLUS · Pruebas de seguridad (Fase 1)
 --
@@ -274,7 +275,7 @@ declare
 begin
   -- 4.1 Una unidad -> precio unidad (20.000)
   v_text := sec_test_run_a8f1c2.order_as_anon(
-    '[{"id":"11111111-1111-4111-8111-111111111111","quantity":1}]'::jsonb, v_cust);
+    '[{"id":"a8f1c2a1-4a44-4b36-9ff6-1c1111111111","quantity":1}]'::jsonb, v_cust);
   if left(v_text, 1) = '{' then v1 := v_text::jsonb; end if;
   perform sec_test_run_a8f1c2.expect('create_order: 1 unidad cobra precio_unidad ($20.000)',
     v1 ->> 'total' = '20000' and v1 #>> '{items,0,price_type}' = 'unidad',
@@ -282,7 +283,7 @@ begin
 
   -- 4.2 Tres unidades -> precio mayor (15.000 x 3 = 45.000)
   v_text := sec_test_run_a8f1c2.order_as_anon(
-    '[{"id":"11111111-1111-4111-8111-111111111111","quantity":3}]'::jsonb, v_cust);
+    '[{"id":"a8f1c2a1-4a44-4b36-9ff6-1c1111111111","quantity":3}]'::jsonb, v_cust);
   if left(v_text, 1) = '{' then v2 := v_text::jsonb; end if;
   perform sec_test_run_a8f1c2.expect('create_order: 3 unidades cobran precio_mayor ($45.000)',
     v2 ->> 'total' = '45000' and v2 #>> '{items,0,price_type}' = 'mayor',
@@ -290,7 +291,7 @@ begin
 
   -- 4.3 El cliente intenta enviar precios -> se ignoran
   v_text := sec_test_run_a8f1c2.order_as_anon(
-    '[{"id":"11111111-1111-4111-8111-111111111111","quantity":1,
+    '[{"id":"a8f1c2a1-4a44-4b36-9ff6-1c1111111111","quantity":1,
        "price_unit":1,"price":1,"subtotal":1}]'::jsonb, v_cust);
   if left(v_text, 1) = '{' then v3 := v_text::jsonb; end if;
   perform sec_test_run_a8f1c2.expect('create_order: ignora los precios enviados por el cliente',
@@ -298,14 +299,14 @@ begin
 
   -- 4.4 Producto oculto -> rechazado
   v_text := sec_test_run_a8f1c2.order_as_anon(
-    '[{"id":"22222222-2222-4222-8222-222222222222","quantity":1}]'::jsonb, v_cust);
+    '[{"id":"a8f1c2a2-4a44-4b36-9ff6-1c2222222222","quantity":1}]'::jsonb, v_cust);
   if left(v_text, 1) = '{' then v4 := v_text::jsonb; end if;
   perform sec_test_run_a8f1c2.expect('create_order: rechaza productos ocultos',
     left(v_text, 3) = 'ERR', left(v_text, 120));
 
   -- 4.5 Honeypot lleno -> rechazado
   v_text := sec_test_run_a8f1c2.order_as_anon(
-    '[{"id":"11111111-1111-4111-8111-111111111111","quantity":1}]'::jsonb,
+    '[{"id":"a8f1c2a1-4a44-4b36-9ff6-1c1111111111","quantity":1}]'::jsonb,
     v_cust || jsonb_build_object('website', 'http://spam.example'));
   if left(v_text, 1) = '{' then v5 := v_text::jsonb; end if;
   perform sec_test_run_a8f1c2.expect('create_order: rechaza el pedido si el honeypot viene lleno',
