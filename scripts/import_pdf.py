@@ -384,7 +384,7 @@ def build_demo(pdf_path: Path, out_json: Path, max_products=None):
         "products": products,
         "settings": {
             "site_name": "Techno Plus",
-            "whatsapp_number": "573108219618",
+            "whatsapp_number": "573002540306",
             "banner_messages": [
                 "IMPORTADORES DIRECTOS",
                 "LOS MEJORES PRECIOS PARA TU NEGOCIO O TIENDA",
