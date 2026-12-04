@@ -1102,8 +1102,8 @@ function renderSettings() {
           </div>
           <div class="field">
             <label for="setWa">WhatsApp (con indicativo)</label>
-            <input class="input" id="setWa" inputmode="numeric" value="${esc(wa)}" placeholder="573108219618">
-            <span class="hint">Sin + ni espacios. Ej: 573108219618.</span>
+            <input class="input" id="setWa" inputmode="numeric" value="${esc(wa)}" placeholder="573002540306">
+            <span class="hint">Sin + ni espacios. Ej: 573002540306.</span>
           </div>
         </div>
         <div class="field" style="margin-top:12px">
@@ -1254,3 +1254,4 @@ function closeModal() {
   $('#modal').classList.remove('open');
   $('#modalBox').innerHTML = '';
 }
+
