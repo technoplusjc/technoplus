@@ -15,13 +15,13 @@ export function getClient() {
   return clientPromise;
 }
 
-function shapeProduct(row, signedUrls = new Map()) {
+function shapeProduct(row, imageUrls = new Map()) {
   const imgs = (row.product_images || [])
     .slice()
     .sort((a, b) => a.sort_order - b.sort_order)
     .map((i) => ({
-      thumb: signedUrls.get(i.path_thumb) || i.path_thumb || '',
-      large: signedUrls.get(i.path_large || i.path_thumb) || i.path_large || i.path_thumb || '',
+      thumb: imageUrls.get(i.path_thumb) || i.path_thumb || '',
+      large: imageUrls.get(i.path_large || i.path_thumb) || i.path_large || i.path_thumb || '',
       thumbPath: i.path_thumb,
       largePath: i.path_large || i.path_thumb,
       alt: i.alt || row.title,
@@ -36,16 +36,11 @@ function shapeProduct(row, signedUrls = new Map()) {
 }
 
 const PRODUCT_SELECT = '*,product_images(*),categories(id,name,visible)';
-const IMAGE_URL_TTL_SECONDS = 60 * 60;
-
-async function signImagePaths(sb, paths) {
-  const unique = [...new Set(paths.filter((path) => path && !/^(https?:|data:)/.test(path)))];
+function publicImageUrls(sb, paths) {
+  const unique = [...new Set(paths.filter((path) => typeof path === 'string' && path.startsWith('products/')))];
   if (!unique.length) return new Map();
-  const { data, error } = await sb.storage.from('product-images')
-    .createSignedUrls(unique, IMAGE_URL_TTL_SECONDS);
-  if (error) throw error;
-  return new Map((data || []).filter((item) => item.signedUrl && !item.error)
-    .map((item) => [item.path, item.signedUrl]));
+  const bucket = sb.storage.from('product-images');
+  return new Map(unique.map((path) => [path, bucket.getPublicUrl(path).data.publicUrl]));
 }
 
 export const supabaseBackend = {
@@ -73,8 +68,8 @@ export const supabaseBackend = {
     const rows = data || [];
     const paths = rows.flatMap((row) => (row.product_images || [])
       .flatMap((img) => [img.path_thumb, img.path_large || img.path_thumb]));
-    const signedUrls = await signImagePaths(sb, paths);
-    const list = rows.map((row) => shapeProduct(row, signedUrls));
+    const imageUrls = publicImageUrls(sb, paths);
+    const list = rows.map((row) => shapeProduct(row, imageUrls));
     return all ? list : list.filter((p) => !p.category_id || visibleCats.has(p.category_id));
   },
 
@@ -255,7 +250,7 @@ export const supabaseBackend = {
       upload(processed.thumbBlob, 'thumb'),
       upload(processed.largeBlob, 'large'),
     ]);
-    const urls = await signImagePaths(sb, [thumbPath, largePath]);
+    const urls = publicImageUrls(sb, [thumbPath, largePath]);
     return { thumb: urls.get(thumbPath), large: urls.get(largePath), thumbPath, largePath };
   },
 

@@ -618,12 +618,12 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values (
   'product-images',
   'product-images',
-  false,
+  true,
   5242880,                                              -- 5 MB por archivo
   array['image/webp', 'image/jpeg', 'image/png']
 )
 on conflict (id) do update
-  set public             = false,
+  set public             = true,
       file_size_limit    = 5242880,
       allowed_mime_types = array['image/webp', 'image/jpeg', 'image/png'];
 

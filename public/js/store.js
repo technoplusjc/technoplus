@@ -300,7 +300,7 @@ function setupCategoriesChrome() {
 function renderCategories() {
   const bar = $('#catsBar');
   bar.innerHTML = '';
-  const items = [{ id: 'all', name: 'Todos' }, ...state.categories];
+  const items = [{ id: 'all', name: 'TODOS' }, ...state.categories];
   items.forEach((cat) => {
     const btn = el('button', {
       class: `cat-pill${state.activeCat === cat.id ? ' active' : ''}`,
