@@ -2,7 +2,7 @@
 
 Catálogo de productos importados con carrito y pedido por WhatsApp, más un panel privado para administrar productos, categorías, imágenes, ajustes y pedidos.
 
-**Estado actual:** tienda y panel funcionales en modo demo; el adaptador, esquema y controles para Supabase están preparados. Este checkout todavía no tiene URL/clave de proyecto ni remote de GitHub.
+**Estado actual:** Supabase está conectado, el catálogo y el panel están activos y el WhatsApp del sitio usa `+57 300 254 0306`. El repositorio público está listo para importar en Vercel; falta vincularlo a una cuenta Vercel y registrar allí el dominio de producción en Supabase Auth.
 
 ---
 
@@ -128,7 +128,7 @@ La ruta actual es `public/gestion-tp-4f7c/`. Para cambiarla:
 adminBase: '/mi-ruta-nueva/',
 ```
 
-3. Actualiza la regla de cabeceras en `netlify.toml`:
+3. Actualiza la regla de cabeceras en `vercel.json` y `netlify.toml`:
 
 ```toml
 [[headers]]
@@ -139,80 +139,52 @@ No publiques la ruta en redes sociales ni en el pie de página. La oscuridad de 
 
 ---
 
-## 5. Publicar en Netlify
+## 5. Publicar en Vercel
 
-### Recomendado: desde Git
+El archivo [`vercel.json`](vercel.json) deja configurados el preset estático **Other**, el chequeo de Supabase, la carpeta publicada (`public`), los encabezados de seguridad y la ruta del panel. No requiere instalación de dependencias ni compilación de frontend.
 
-1. Sube el proyecto a GitHub (el `.gitignore` ya excluye `.env`, PDFs y temporales).
-2. En Netlify: **Add new site → Import an existing project**.
-3. Configuración:
-   - **Build command:** `node scripts/predeploy-check.mjs` (solo comprueba que Supabase esté configurado y el modo demo apagado; no compila).
-   - **Publish directory:** `public`.
-   - Netlify leerá `netlify.toml`.
-4. Deploy.
+1. Abre [vercel.com/new](https://vercel.com/new) e inicia sesión.
+2. Importa el repositorio público `technoplusjc/technoplus`.
+3. Conserva la carpeta raíz y los valores de `vercel.json`; despliega la rama `main` como producción.
+4. En **Settings → Environment Variables**, define `SITE_ORIGIN` con el dominio HTTPS asignado al proyecto, por ejemplo `https://tu-proyecto.vercel.app`, y vuelve a desplegar. Esto configura el canonical y el sitemap sin dejar un dominio de Netlify antiguo.
+5. Copia el dominio final de Vercel y actualiza Supabase Auth (pasos debajo).
 
-> Conecta el repositorio completo, no arrastres solo la carpeta `public`; así Netlify aplica `netlify.toml` (cabeceras de seguridad, CSP y rutas trampa).
+Al conectar GitHub, Vercel genera previews para otras ramas y despliegues de producción cuando se actualiza la rama de producción, normalmente `main` ([documentación de Git](https://vercel.com/docs/git)).
 
-### Después del deploy
+### Después del despliegue
 
-- Actualiza el `canonical` de `public/index.html` con el dominio real.
-- Verifica que `https://tu-dominio/` cargue y que `/gestion-tp-4f7c/` abra el login.
-- Prueba que `/admin` y `/wp-admin` devuelvan la página 404.
-- En Netlify → **Domain management**, agrega el dominio propio y fuerza HTTPS.
+- En Supabase → **Authentication → URL Configuration**, configura **Site URL** con el dominio Vercel y agrega `https://tu-proyecto.vercel.app/gestion-tp-4f7c/**` a **Redirect URLs**. Sustituye el dominio por el que Vercel asigne; conserva la URL local solo si la necesitas para desarrollo.
+- Verifica `https://tu-proyecto.vercel.app/`, `/gestion-tp-4f7c/`, `/admin` y `/wp-admin`.
+- Prueba recuperación de contraseña y MFA desde el dominio de producción.
 
-### Cabeceras incluidas
+### Configuración incluida
 
-`netlify.toml` aplica:
+`vercel.json` aplica:
 
 - CSP restrictiva (permite Google Fonts, Supabase y `data:`/`blob:` para imágenes).
 - `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy` y `Permissions-Policy`.
 - HSTS y `upgrade-insecure-requests`.
 - `X-Robots-Tag: noindex` y `Cache-Control: no-store` para el panel.
-- Redirecciones a 404 para `/admin`, `/login`, `/wp-admin` y similares.
+- Redirección de `/gestion-tp-4f7c` a la ruta con barra final. `/admin`, `/login` y `/wp-admin` no corresponden a archivos publicados y Vercel devuelve 404.
 
-Si luego agregas un dominio de imágenes distinto o un proveedor nuevo, actualiza la CSP en `netlify.toml`.
+Si luego agregas un dominio de imágenes distinto o un proveedor nuevo, actualiza la CSP en `vercel.json`.
 
 ---
 
-## 6. Siguiente paso: conectar Supabase
+## 6. Supabase en producción
 
 La base de datos ya está diseñada en `supabase/schema.sql` (tablas, RLS, bucket y función `create_order`). Guía detallada: [`docs/FASE-1-BASE-DE-DATOS.md`](docs/FASE-1-BASE-DE-DATOS.md).
 
-Resumen:
+El esquema y los datos ya están en el proyecto `fyuncairbjhwomtkwacq`. No vuelvas a ejecutar el SQL inicial ni a importar el catálogo. Después de obtener el dominio Vercel:
 
-1. Crea el proyecto en [supabase.com](https://supabase.com) (región São Paulo).
-2. Ejecuta `supabase/schema.sql` en el SQL Editor.
-3. Ejecuta `supabase/security_tests.sql` y confirma que las pruebas pasan.
-4. Crea el usuario administrador en **Authentication → Users**.
-5. Inserta su `user_id` en la tabla `admins`.
-6. Activa MFA (TOTP) para ese usuario.
-7. En Supabase abre **Connect** o **Settings → API Keys**. Copia la Project URL y una clave pública `sb_publishable_...` (o `anon` legacy) en `public/js/config.js`:
-
-```js
-supabaseUrl: 'https://tu-proyecto.supabase.co',
-supabaseAnonKey: 'sb_publishable_...', // también acepta anon legacy
-demo: false,
-```
-
-8. Importa el catálogo real a Supabase:
-
-```powershell
-$env:SUPABASE_URL = "https://tu-proyecto.supabase.co"
-$env:SUPABASE_SECRET_KEY = "sb_secret_..."
-python scripts/import_pdf.py --supabase
-```
-
-> La clave secreta (`sb_secret_...`, o `service_role` legacy) salta todas las políticas RLS. Úsala solo en `.env` local, nunca en el navegador, GitHub, Netlify ni el chat. Borra la variable al terminar:
-
-```powershell
-Remove-Item Env:SUPABASE_SECRET_KEY
-```
-
-9. Vuelve a desplegar y prueba login, creación de pedidos y lectura pública.
+1. Ve a **Authentication → URL Configuration**.
+2. Define **Site URL** como `https://tu-proyecto.vercel.app`.
+3. En **Redirect URLs**, agrega `https://tu-proyecto.vercel.app/gestion-tp-4f7c/**`.
+4. Guarda y prueba login con MFA y recuperación de contraseña.
 
 ### Variables de entorno
 
-`.env.example` documenta las variables para los scripts locales. El sitio web **no** lee `.env`; solo usa `public/js/config.js`, donde la URL y la clave pública (`sb_publishable_...` o `anon` legacy) son públicas por diseño. La seguridad real vive en RLS.
+`.env.example` documenta las variables para los scripts locales. El sitio web **no** lee `.env`; solo usa `public/js/config.js`, donde la URL y la clave pública (`sb_publishable_...` o `anon` legacy) son públicas por diseño. La clave secreta solo se usa localmente para importar datos; nunca se agrega a Vercel. La seguridad real vive en RLS.
 
 ---
 
@@ -264,6 +236,7 @@ El reporte actual: 192 productos, 0 sin precio, 0 sin imagen y 12 en “Sin clas
 - Las credenciales demo están visibles en el login y en `config.js`; al pasar a Supabase deben eliminarse o ignorarse.
 - La ruta secreta del panel reduce ruido de bots, pero la seguridad real es Supabase Auth + MFA + RLS + `create_order`.
 - El bucket Supabase se configura privado y el catálogo crea enlaces de imagen firmados por una hora solo para productos visibles y categorías visibles. [Storage documenta que las descargas desde buckets públicos omiten el control RLS, mientras que los buckets privados aplican las políticas de acceso](https://supabase.com/docs/guides/storage/security/access-control).
-- Pendiente para producción: configurar Supabase, ejecutar y verificar las pruebas SQL, crear el admin real, confirmar TOTP, migrar productos e imágenes, conectar un remote GitHub y revisar la CSP final.
+- Pendiente para completar producción: importar el repositorio en Vercel, configurar `SITE_ORIGIN`, y actualizar las URL de Auth de Supabase con el dominio asignado. La CLI de Vercel de este entorno no tiene sesión autenticada.
 - Pendiente de contenido: revisar los 12 productos “Sin clasificar” y completar descripciones si se desea. WhatsApp de pedidos: `+57 300 254 0306`.
+
 
